@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabNope</title>
+<link rel="stylesheet" href="popup.css">
+<script defer src="popup.js"></script>
+<main>
+  <header>
+    <h1><img src="icons/icon-32.png" width="28" height="28" alt="">TabNope</h1>
+    <span id="state" role="status">Loading</span>
+  </header>
+  <section aria-label="Current site">
+    <p id="site">Checking this tab…</p>
+    <button id="toggle" type="button" disabled>Protect this site</button>
+  </section>
+  <p id="help">Protection closes new tabs this site opens. Turn it off to follow a link that needs a new tab.</p>
+</main>
+</html>
