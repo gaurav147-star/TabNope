@@ -2,7 +2,7 @@
 
 TabNope is a Chrome extension that automatically closes new tabs opened by websites you choose to protect. It is designed for pages where clicking a control such as **Play** or **Download** can also open an unwanted tab.
 
-Protection is off by default. You turn it on for each hostname from the extension popup. The current source version is **1.0.2** and uses **Manifest V3**.
+Protection is off by default. You turn it on for each hostname from the extension popup. The current source version is **1.0.3** and uses **Manifest V3**.
 
 ## Install in Chrome
 
@@ -18,7 +18,9 @@ Load the folder directly from disk. There are no packages to install and no buil
 1. Open the website you want to protect, then open the TabNope popup.
 2. Confirm the hostname shown in the popup and click **Protect this site**. The status changes from **Off** to **Protected**.
 3. Return to the page and use it as usual. The setting applies to new tabs the site opens after you enable it, without reloading the page.
-4. If you need a link that opens a legitimate new tab, click **Turn off protection** on the source page, open the link, then turn protection back on.
+4. If a download or other link needs a new tab, right-click it and choose **Open link with TabNope**. TabNope opens the selected link directly while protection stays on.
+
+The right-click option works on HTTP and HTTPS links. If a button runs a script to generate the destination or the site requires its usual click flow, turn protection off for that site, use the button, then turn protection back on.
 
 ### How hostnames are matched
 
@@ -32,6 +34,7 @@ The popup works on HTTP and HTTPS pages. On pages such as `chrome://extensions` 
 | --- | --- |
 | A protected site opens a new tab and Chrome reports it as a navigation target | TabNope attempts to close the new tab, regardless of its destination. |
 | A protected site opens a legitimate new tab, including a same-site link or an external sign-in flow | The same rule applies, so the tab can also close. |
+| You right-click a web link and choose **Open link with TabNope** | TabNope opens that link directly and keeps the source site's protection enabled. |
 | An unprotected site opens a new tab that leads to a protected hostname | The tab stays open because the rule checks the source hostname. |
 | A site follows a link or redirects within the current tab | The navigation continues. |
 | A site starts a direct download without opening a tab | The download continues. If a download depends on a new tab, closing that tab may interrupt it. |
@@ -57,6 +60,7 @@ The popup script, [`popup.js`](./popup.js), gets the active tab in the current w
 | Permission | How TabNope uses it |
 | --- | --- |
 | `activeTab` | Reads the active tab's URL when you open the popup. [Chrome's activeTab documentation](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) |
+| `contextMenus` | Adds **Open link with TabNope** to the right-click menu for web links. [Chrome's contextMenus documentation](https://developer.chrome.com/docs/extensions/reference/api/contextMenus) |
 | `storage` | Saves and reads protected hostnames in `chrome.storage.local`. [Chrome's storage documentation](https://developer.chrome.com/docs/extensions/reference/api/storage#storage-areas) |
 | `webNavigation` | Receives new-target events and reads the source tab's top-level URL. [Chrome's webNavigation documentation](https://developer.chrome.com/docs/extensions/reference/api/webNavigation) |
 
@@ -81,9 +85,10 @@ On an HTTP(S) page you control, add two links to a test destination. Use a norma
 
 1. With protection **Off**, click the new-tab link and confirm that the target stays open.
 2. Enable protection on the source page and click the same link. Confirm the target closes and the source tab stays open.
-3. Click a link that opens in the current tab and confirm that navigation succeeds.
-4. Reopen the popup on the same hostname and confirm it still reads **Protected**. Open the popup on a different hostname or a subdomain and confirm it reads **Off** if you have never enabled protection there.
-5. Disable protection and confirm that the new-tab link stays open again.
+3. Right-click the same link and select **Open link with TabNope**. Confirm that the target opens and protection stays enabled. For a download flow, repeat with a link to a page serving a harmless test file.
+4. Click a link that opens in the current tab and confirm that navigation succeeds.
+5. Reopen the popup on the same hostname and confirm it still reads **Protected**. Open the popup on a different hostname or a subdomain and confirm it reads **Off** if you have never enabled protection there.
+6. Disable protection and confirm that the new-tab link stays open again.
 
 ## Troubleshooting
 
@@ -92,4 +97,4 @@ On an HTTP(S) page you control, add two links to a test destination. Use a norma
 | Chrome cannot load the extension | Select the folder containing `manifest.json` and check that Developer mode is enabled. |
 | The popup shows **Unavailable** | Open an HTTP or HTTPS page. If you are already on one, reopen the popup after the page loads. |
 | A new tab stays open | Open the popup from the page that opened the tab and check for **Protected** on that exact hostname. Chrome must also report the opening as a new navigation target. |
-| A link, sign-in flow, or download stops working | Turn protection off on the source site and retry the action. |
+| A link or download stops working | Right-click the link and choose **Open link with TabNope**. For a sign-in flow or a button that needs the site's own click handling, turn protection off on the source site and retry. |

@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "TabNope",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Automatically close new tabs opened from sites you choose to protect.",
   "permissions": [
     "activeTab",
+    "contextMenus",
     "storage",
     "webNavigation"
   ],
